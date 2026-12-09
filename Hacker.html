@@ -1,54 +1,290 @@
 
-<div id="flash"></div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNKNOWN SIGNAL</title>
 
-<div class="screen" id="intro">
-  <div class="glitch">SYSTEM WARNING</div>
-  <div class="red-flash"></div>
-  <p>جارٍ تهيئة النظام...</p>
-</div>
-
-<div class="screen" id="show" style="display:none">
-  <div class="glitch">UNKNOWN SIGNAL</div>
-  <div class="shadow">
-    <div class="eye one"></div>
-    <div class="eye two"></div>
-  </div>
-  <p id="message">اكتشاف إشارة غير معروفة...</p>
-  <div id="timer">5</div>
-</div>
-
-<div class="screen" id="result" style="display:none">
-  <h1 style="color:#32e875">😂 وقعت في المقلب!</h1>
-  <h2>جهازك آمن تمامًا</h2>
-  <p>لم يحدث أي اختراق ولم يتم جمع أي بيانات.</p>
-</div>
-
-<script>
-const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
-
-async function startShow(){
-  await sleep(2500);
-
-  document.getElementById('intro').style.display='none';
-  document.getElementById('show').style.display='block';
-
-  let count=5;
-  const timer=document.getElementById('timer');
-
-  while(count>0){
-    timer.textContent=count;
-    await sleep(1000);
-    count--;
-  }
-
-  const flash=document.getElementById('flash');
-  flash.style.opacity='0.9';
-  await sleep(180);
-  flash.style.opacity='0';
-
-  document.getElementById('show').style.display='none';
-  document.getElementById('result').style.display='block';
+<style>
+* {
+  box-sizing: border-box;
 }
 
-startShow();
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #000;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+.screen {
+  min-height: 100vh;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: flex;
+}
+
+#intro {
+  background: #080000;
+  animation: redBlink .16s infinite;
+}
+
+.warning {
+  color: #ff1717;
+  font-size: clamp(32px, 8vw, 65px);
+  font-weight: 900;
+  text-shadow: 0 0 18px red;
+  direction: ltr;
+}
+
+.warning-icon {
+  color: red;
+  font-size: 90px;
+  text-shadow: 0 0 25px red;
+}
+
+.loading {
+  color: #ff5555;
+  margin-top: 24px;
+  letter-spacing: 4px;
+  direction: ltr;
+}
+
+@keyframes redBlink {
+  0%, 100% { background: #080000; }
+  50% { background: #350000; }
+}
+
+#signal {
+  background:
+    radial-gradient(ellipse at center, #240000 0%, #090909 48%, #000 100%);
+}
+
+#signal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    transparent 0px,
+    rgba(255,255,255,.07) 2px,
+    transparent 4px
+  );
+  animation: scan 5s linear infinite;
+}
+
+@keyframes scan {
+  from { transform: translateY(-30px); }
+  to { transform: translateY(30px); }
+}
+
+.signal-title {
+  direction: ltr;
+  font-size: clamp(35px, 9vw, 75px);
+  font-weight: 900;
+  color: white;
+  text-shadow: 3px 0 red, -3px 0 cyan, 0 0 25px red;
+  animation: glitch .25s infinite;
+  z-index: 1;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  25% { transform: translate(2px, -2px); }
+  50% { transform: translate(-2px, 2px); }
+  75% { transform: translate(2px, 1px); }
+  100% { transform: translate(0); }
+}
+
+.shadow {
+  width: 170px;
+  height: 220px;
+  margin: 25px 0;
+  border-radius: 50% 50% 25% 25%;
+  background: radial-gradient(ellipse, #171717, #000 70%);
+  position: relative;
+  filter: drop-shadow(0 0 20px #650000);
+  animation: float 2s ease-in-out infinite;
+}
+
+.shadow::before,
+.shadow::after {
+  content: "";
+  position: absolute;
+  top: 85px;
+  width: 22px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff1010;
+  box-shadow: 0 0 18px 7px red;
+}
+
+.shadow::before { right: 42px; }
+.shadow::after { left: 42px; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.message {
+  color: #ff3030;
+  font-size: 18px;
+  margin-top: 18px;
+  z-index: 1;
+}
+
+.count-label {
+  margin-top: 35px;
+  font-size: 20px;
+}
+
+#count {
+  color: red;
+  font-size: clamp(90px, 22vw, 150px);
+  font-weight: bold;
+  text-shadow: 0 0 35px red;
+  direction: ltr;
+  z-index: 1;
+}
+
+#flash {
+  position: fixed;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#flash.burst {
+  animation: whiteFlash .45s ease-out;
+}
+
+@keyframes whiteFlash {
+  0% { opacity: 0; }
+  20% { opacity: .95; }
+  45% { opacity: .1; }
+  65% { opacity: .8; }
+  100% { opacity: 0; }
+}
+
+#result {
+  background: radial-gradient(circle, #062000, #000 70%);
+}
+
+.result-title {
+  color: #35ff20;
+  font-size: clamp(34px, 9vw, 62px);
+  font-weight: bold;
+  text-shadow: 0 0 25px #16ff00;
+}
+
+.safe {
+  color: white;
+  font-size: 26px;
+  margin: 20px 0;
+}
+
+.details {
+  color: #aaa;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.shield {
+  font-size: 65px;
+  color: #31ff24;
+  text-shadow: 0 0 25px lime;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro" class="screen active">
+  <div class="warning-icon">⚠</div>
+  <div class="warning">SYSTEM WARNING</div>
+  <div class="loading">INITIALIZING SIGNAL...</div>
+</div>
+
+<div id="signal" class="screen">
+  <div class="signal-title">UNKNOWN SIGNAL</div>
+  <div class="shadow"></div>
+  <div class="message">إشارة مجهولة... جارٍ تحليل الإشارة</div>
+  <div class="count-label">سيتم إنهاء هذه التجربة خلال:</div>
+  <div id="count">5</div>
+</div>
+
+<div id="result" class="screen">
+  <div class="shield">✓</div>
+  <div class="result-title">😂 وقعت في المقلب!</div>
+  <div class="safe">جهازك آمن تمامًا</div>
+  <div class="details">
+    لم يحدث أي اختراق.<br>
+    لم يتم الوصول إلى ملفاتك أو جمع أي بيانات.<br>
+    كانت هذه مجرد مؤثرات بصرية!
+  </div>
+</div>
+
+<div id="flash"></div>
+
+<script>
+const intro = document.getElementById("intro");
+const signal = document.getElementById("signal");
+const result = document.getElementById("result");
+const count = document.getElementById("count");
+const flash = document.getElementById("flash");
+
+function showScreen(screen) {
+  document.querySelectorAll(".screen").forEach(item => {
+    item.classList.remove("active");
+  });
+  screen.classList.add("active");
+}
+
+function startPrank() {
+  // ومضات البداية
+  setTimeout(() => {
+    showScreen(signal);
+
+    let number = 5;
+    count.textContent = number;
+
+    const timer = setInterval(() => {
+      number--;
+      count.textContent = number;
+
+      if (number <= 0) {
+        clearInterval(timer);
+
+        flash.classList.remove("burst");
+        void flash.offsetWidth;
+        flash.classList.add("burst");
+
+        setTimeout(() => {
+          showScreen(result);
+        }, 500);
+      }
+    }, 1000);
+
+  }, 2500);
+}
+
+window.addEventListener("load", startPrank);
 </script>
+
+</body>
+</html>
