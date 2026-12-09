@@ -1,106 +1,54 @@
-<!DOCTYPE html>
-<html dir="rtl" lang="ar">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مهم: تحديث أمني</title>
-<style>
-  * { box-sizing: border-box; }
 
-  body {
-    margin: 0;
-    padding: 20px 16px;
-    background: #000;
-    color: #00ff66;
-    font-family: "Tahoma", "Segoe UI", "Noto Naskh Arabic", "Arial", sans-serif;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    text-align: center;
-    overflow-wrap: break-word;
-  }
+<div id="flash"></div>
 
-  h1 {
-    font-size: 1.8em;
-    line-height: 1.5;
-    margin: 0 0 18px;
-    text-shadow: 0 0 8px rgba(0, 255, 102, 0.7);
-    animation: blink 0.6s steps(2, start) infinite;
-  }
+<div class="screen" id="intro">
+  <div class="glitch">SYSTEM WARNING</div>
+  <div class="red-flash"></div>
+  <p>جارٍ تهيئة النظام...</p>
+</div>
 
-  #log {
-    color: #ff3b30;
-    font-size: 1.05em;
-    line-height: 2;
-    white-space: pre-line;
-    min-height: 190px;
-    width: 100%;
-    max-width: 420px;
-  }
-
-  #note {
-    color: #9aa0a6;
-    font-size: 0.95em;
-  }
-
-  #gotcha {
-    display: none;
-    color: #ffffff;
-    font-size: 1.6em;
-    line-height: 1.8;
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-  }
-
-  @keyframes blink { 50% { opacity: 0.25; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    h1 { animation: none; }
-  }
-</style>
-</head>
-<body>
-
-  <div id="prank">
-    <h1>⚠️ تم اختراق بيانات جهازك ⚠️</h1>
-    <div id="log" aria-live="polite"></div>
-    <p id="note">جارٍ تسريب الملفات إلى الخادم... لا تغلق الصفحة!</p>
+<div class="screen" id="show" style="display:none">
+  <div class="glitch">UNKNOWN SIGNAL</div>
+  <div class="shadow">
+    <div class="eye one"></div>
+    <div class="eye two"></div>
   </div>
+  <p id="message">اكتشاف إشارة غير معروفة...</p>
+  <div id="timer">5</div>
+</div>
 
-  <div id="gotcha" role="status">
-    ✅ تم اختراق جهازك وتم تسريب جميع بياناتك
-  </div>
+<div class="screen" id="result" style="display:none">
+  <h1 style="color:#32e875">😂 وقعت في المقلب!</h1>
+  <h2>جهازك آمن تمامًا</h2>
+  <p>لم يحدث أي اختراق ولم يتم جمع أي بيانات.</p>
+</div>
 
 <script>
-  (function () {
-    "use strict";
+const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 
-    var lines = [
-      "تحميل الملفات الخاصة...",
-      "قراءة كلمات المرور المحفوظة...",
-      "الوصول إلى كاميرا الجهاز...",
-      "إرسال 3.2 جيجابايت إلى خادم خارجي...",
-      "تثبيت برنامج تجسس خفي..."
-    ];
+async function startShow(){
+  await sleep(2500);
 
-    var log = document.getElementById("log");
-    var prank = document.getElementById("prank");
-    var gotcha = document.getElementById("gotcha");
-    var i = 0;
+  document.getElementById('intro').style.display='none';
+  document.getElementById('show').style.display='block';
 
-    var timer = setInterval(function () {
-      if (i < lines.length) {
-        log.textContent += lines[i] + "\n";
-        i += 1;
-      } else {
-        clearInterval(timer);
-        prank.style.display = "none";
-        gotcha.style.display = "block";
-      }
-    }, 1200);
-  })();
+  let count=5;
+  const timer=document.getElementById('timer');
+
+  while(count>0){
+    timer.textContent=count;
+    await sleep(1000);
+    count--;
+  }
+
+  const flash=document.getElementById('flash');
+  flash.style.opacity='0.9';
+  await sleep(180);
+  flash.style.opacity='0';
+
+  document.getElementById('show').style.display='none';
+  document.getElementById('result').style.display='block';
+}
+
+startShow();
 </script>
-
-</body>
-</html>
